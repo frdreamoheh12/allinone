@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Tool Dashboard</title>
+<style>
+  :root {
+    --bg-1: #0f0c29;
+    --bg-2: #302b63;
+    --bg-3: #24243e;
+    --accent: #7873f5;
+    --accent-2: #4ade80;
+    --accent-3: #facc15;
+    --accent-4: #38bdf8;
+    --accent-5: #f97316;
+    --accent-6: #ff6ec4;
+    --text: #f5f5f7;
+    --text-dim: rgba(245, 245, 247, 0.6);
+    --panel: rgba(255, 255, 255, 0.06);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top left, var(--bg-2), var(--bg-1) 60%, var(--bg-3));
+    color: var(--text);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    width: 100%;
+    max-width: 960px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    margin: 0 0 6px;
+    background: linear-gradient(90deg, var(--accent-6), var(--accent-4), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  nav button {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+  }
+
+  nav button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+  }
+
+  nav button.active {
+    background: linear-gradient(90deg, var(--accent), var(--accent-4));
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  main {
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .panel {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    backdrop-filter: blur(6px);
+    animation: fadeIn 0.35s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel h2 {
+    margin-top: 0;
+    font-size: 1.4rem;
+  }
+
+  .panel-sub {
+    color: var(--text-dim);
+    font-size: 0.88rem;
+    margin-top: -8px;
+    margin-bottom: 20px;
+  }
+
+  /* ---------- Home ---------- */
+  .clock-wrap {
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  #clock {
+    font-size: 3.2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  #date {
+    color: var(--text-dim);
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent-4);
+  }
+
+  .stat-card .label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ---------- Calculator ---------- */
+  .calc {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .calc-display {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: right;
+    font-size: 2rem;
+    font-family: 'Consolas', monospace;
+    margin-bottom: 14px;
+    min-height: 56px;
+    word-break: break-all;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .calc-grid button {
+    padding: 16px 0;
+    font-size: 1.1rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    transition: transform 0.1s ease, background 0.2s ease;
+  }
+
+  .calc-grid button:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .calc-grid button:active {
+    transform: scale(0.94);
+  }
+
+  .calc-grid button.op {
+    background: var(--accent);
+    color: white;
+  }
+
+  .calc-grid button.eq {
+    background: var(--accent-2);
+    color: #04210f;
+    grid-column: span 2;
+  }
+
+  .calc-grid button.clear {
+    background: var(--accent-5);
+    color: #2b1200;
+  }
+
+  /* ---------- Todo ---------- */
+  .todo-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .todo-input-row input {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  .todo-input-row button {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent-2);
+    color: #04210f;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #todoList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #todoList li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+
+  #todoList li.done span.text {
+    text-decoration: line-through;
+    color: var(--text-dim);
+  }
+
+  #todoList li .left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #todoList li button {
+    background: transparent;
+    border: none;
+    color: var(--accent-5);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .todo-empty {
+    text-align: center;
+    color: var(--text-dim);
+    padding: 20px;
+    font-style: italic;
+  }
+
+  /* ---------- Drawing pad ---------- */
+  .draw-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .draw-toolbar input[type="color"] {
+    width: 42px;
+    height: 34px;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .draw-toolbar input[type="range"] {
+    width: 120px;
+  }
+
+  .draw-toolbar button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent-5);
+    color: #2b1200;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  #drawCanvas {
+    width: 100%;
+    height: 360px;
+    background: #ffffff;
+    border-radius: 10px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* ---------- Memory game ---------- */
+  #memoryGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .mem-card {
+    aspect-ratio: 1;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+
+  .mem-card.flipped, .mem-card.matched {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .mem-card.matched {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .mem-status {
+    text-align: center;
+    margin-top: 16px;
+    color: var(--text-dim);
+  }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q {
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-options button {
+    text-align: left;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .quiz-options button.correct {
+    background: rgba(74, 222, 128, 0.25);
+    border-color: var(--accent-2);
+  }
+
+  .quiz-options button.wrong {
+    background: rgba(249, 115, 22, 0.25);
+    border-color: var(--accent-5);
+  }
+
+  .quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+
+  footer {
+    margin-top: 40px;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Multi-Tool Dashboard</h1>
+  <p>Clock · Calculator · To-Do · Drawing Pad · Memory Game · Quiz — all in one file</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="home" class="active">Home</button>
+  <button data-tab="calc">Calculator</button>
+  <button data-tab="todo">To-Do</button>
+  <button data-tab="draw">Drawing Pad</button>
+  <button data-tab="memory">Memory Game</button>
+  <button data-tab="quiz">Quiz</button>
+</nav>
+
+<main>
+
+  <!-- HOME -->
+  <section class="panel active" id="home">
+    <h2>Welcome</h2>
+    <p class="panel-sub">Live clock and quick stats</p>
+    <div class="clock-wrap">
+      <div id="clock">00:00:00</div>
+      <div id="date">Loading date...</div>
+    </div>
+    <div class="card-grid">
+      <div class="stat-card">
+        <div class="num" id="todoCountStat">0</div>
+        <div class="label">Tasks pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="memMovesStat">0</div>
+        <div class="label">Memory game moves</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="quizScoreStat">0</div>
+        <div class="label">Quiz score</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="visitStat">1</div>
+        <div class="label">Session visits</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="panel" id="calc">
+    <h2>Calculator</h2>
+    <p class="panel-sub">Basic arithmetic calculator</p>
+    <div class="calc">
+      <div class="calc-display" id="calcDisplay">0</div>
+      <div class="calc-grid">
+        <button class="clear" data-action="clear">C</button>
+        <button data-action="backspace">⌫</button>
+        <button class="op" data-action="percent">%</button>
+        <button class="op" data-value="/">÷</button>
+
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="op" data-value="*">×</button>
+
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="op" data-value="-">−</button>
+
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="op" data-value="+">+</button>
+
+        <button data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button class="eq" data-action="equals">=</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TODO -->
+  <section class="panel" id="todo">
+    <h2>To-Do List</h2>
+    <p class="panel-sub">Add tasks, check them off, delete when done</p>
+    <div class="todo-input-row">
+      <input type="text" id="todoInput" placeholder="Add a new task and press Enter...">
+      <button id="todoAddBtn">Add</button>
+    </div>
+    <ul id="todoList"></ul>
+  </section>
+
+  <!-- DRAWING PAD -->
+  <section class="panel" id="draw">
+    <h2>Drawing Pad</h2>
+    <p class="panel-sub">Click and drag to draw. Touch supported.</p>
+    <div class="draw-toolbar">
+      <label>Color: <input type="color" id="drawColor" value="#7873f5"></label>
+      <label>Size: <input type="range" id="drawSize" min="1" max="30" value="4"></label>
+      <button id="drawClearBtn">Clear Canvas</button>
+      <button id="drawSaveBtn">Save as PNG</button>
+    </div>
+    <canvas id="drawCanvas"></canvas>
+  </section>
+
+  <!-- MEMORY GAME -->
+  <section class="panel" id="memory">
+    <h2>Memory Card Game</h2>
+    <p class="panel-sub">Find all the matching pairs</p>
+    <div id="memoryGrid"></div>
+    <div class="mem-status" id="memStatus">Moves: 0 | Matches: 0 / 8</div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="quiz">
+    <h2>Quick Quiz</h2>
+    <p class="panel-sub">Test your general knowledge</p>
+    <div id="quizContainer"></div>
+    <div class="quiz-footer">
+      <span id="quizProgress">Question 1 of 5</span>
+      <span id="quizScoreLabel">Score: 0</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Built as a single self-contained HTML file — no external libraries required.
+</footer>
+
+<script>
+  /* =========================================================
+     TAB NAVIGATION
+  ========================================================= */
+  const tabButtons = document.querySelectorAll('nav button');
+  const panels = document.querySelectorAll('.panel');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* =========================================================
+     CLOCK
+  ========================================================= */
+  const clockEl = document.getElementById('clock');
+  const dateEl = document.getElementById('date');
+
+  function pad(n) {
+    return n.toString().padStart(2, '0');
+  }
+
+  function updateClock() {
+    const now = new Date();
+    clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    dateEl.textContent = now.toLocaleDateString(undefined, options);
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* session visit counter (in-memory only) */
+  let visitCount = Number(sessionStorage.getItem('dash_visits') || '0') + 1;
+  try {
+    sessionStorage.setItem('dash_visits', String(visitCount));
+  } catch (e) {
+    /* sessionStorage might be unavailable in some contexts */
+  }
+  document.getElementById('visitStat').textContent = visitCount;
+
+  /* =========================================================
+     CALCULATOR
+  ========================================================= */
+  const calcDisplay = document.getElementById('calcDisplay');
+  let calcExpression = '';
+  let calcJustEvaluated = false;
+
+  function refreshCalcDisplay() {
+    calcDisplay.textContent = calcExpression === '' ? '0' : calcExpression;
+  }
+
+  function isOperator(ch) {
+    return ['+', '-', '*', '/'].includes(ch);
+  }
+
+  document.querySelectorAll('.calc-grid button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      const value = btn.dataset.value;
+
+      if (action === 'clear') {
+        calcExpression = '';
+        calcJustEvaluated = false;
+      } else if (action === 'backspace') {
+        calcExpression = calcExpression.slice(0, -1);
+      } else if (action === 'percent') {
+        try {
+          const result = evalCalc(calcExpression) / 100;
+          calcExpression = String(result);
+        } catch (e) {
+          calcExpression = 'Error';
+        }
+      } else if (action === 'equals') {
+        try {
+          const result = evalCalc(calcExpression);
+          calcExpression = String(result);
+          calcJustEvaluated = true;
+        } catch (e) {
+          calcExpression = 'Error';
+        }
+      } else if (value !== undefined) {
+        if (calcJustEvaluated && !isOperator(value)) {
+          calcExpression = '';
+        }
+        calcJustEvaluated = false;
+        if (isOperator(value) && isOperator(calcExpression.slice(-1))) {
+          calcExpression = calcExpression.slice(0, -1) + value;
+        } else {
+          calcExpression += value;
+        }
+      }
+      refreshCalcDisplay();
+    });
+  });
+
+  function evalCalc(expr) {
+    if (!/^[0-9+\-*/.%\s]*$/.test(expr)) {
+      throw new Error('Invalid characters');
+    }
+    if (expr.trim() === '') return 0;
+    // Function constructor avoids direct eval while still computing arithmetic
+    // eslint-disable-next-line no-new-func
+    const result = Function('"use strict"; return (' + expr + ')')();
+    if (!isFinite(result)) throw new Error('Math error');
+    return Math.round(result * 1e10) / 1e10;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('calc').classList.contains('active')) return;
+    if (/[0-9.+\-*/]/.test(e.key)) {
+      calcExpression += e.key;
+      calcJustEvaluated = false;
+      refreshCalcDisplay();
+    } else if (e.key === 'Enter' || e.key === '=') {
+      try {
+        calcExpression = String(evalCalc(calcExpression));
+        calcJustEvaluated = true;
+      } catch (err) {
+        calcExpression = 'Error';
+      }
+      refreshCalcDisplay();
+    } else if (e.key === 'Backspace') {
+      calcExpression = calcExpression.slice(0, -1);
+      refreshCalcDisplay();
+    } else if (e.key === 'Escape') {
+      calcExpression = '';
+      refreshCalcDisplay();
+    }
+  });
+
+  /* =========================================================
+     TODO LIST
+  ========================================================= */
+  const todoInput = document.getElementById('todoInput');
+  const todoAddBtn = document.getElementById('todoAddBtn');
+  const todoListEl = document.getElementById('todoList');
+  const todoCountStat = document.getElementById('todoCountStat');
+
+  let todos = [];
+  let todoIdCounter = 1;
+
+  function renderTodos() {
+    todoListEl.innerHTML = '';
+    if (todos.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'todo-empty';
+      empty.textContent = 'No tasks yet — add one above.';
+      todoListEl.appendChild(empty);
+    } else {
+      todos.forEach(todo => {
+        const li = document.createElement('li');
+        if (todo.done) li.classList.add('done');
+
+        const left = document.createElement('div');
+        left.className = 'left';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = todo.done;
+        checkbox.addEventListener('change', () => {
+          todo.done = checkbox.checked;
+          renderTodos();
+        });
+
+        const span = document.createElement('span');
+        span.className = 'text';
+        span.textContent = todo.text;
+
+        left.appendChild(checkbox);
+        left.appendChild(span);
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          todos = todos.filter(t => t.id !== todo.id);
+          renderTodos();
+        });
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+        todoListEl.appendChild(li);
+      });
+    }
+
+    const pending = todos.filter(t => !t.done).length;
+    todoCountStat.textContent = pending;
+  }
+
+  function addTodo() {
+    const text = todoInput.value.trim();
+    if (text === '') return;
+    todos.push({ id: todoIdCounter++, text, done: false });
+    todoInput.value = '';
+    renderTodos();
+  }
+
+  todoAddBtn.addEventListener('click', addTodo);
+  todoInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  renderTodos();
+
+  /* =========================================================
+     DRAWING PAD
+  ========================================================= */
+  const drawCanvas = document.getElementById('drawCanvas');
+  const drawCtx = drawCanvas.getContext('2d');
+  const drawColor = document.getElementById('drawColor');
+  const drawSize = document.getElementById('drawSize');
+  const drawClearBtn = document.getElementById('drawClearBtn');
+  const drawSaveBtn = document.getElementById('drawSaveBtn');
+
+  let drawing = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  function resizeCanvas() {
+    const rect = drawCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const prevImage = drawCanvas.width > 0 ? drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height) : null;
+    drawCanvas.width = rect.width * dpr;
+    drawCanvas.height = rect.height * dpr;
+    drawCtx.scale(dpr, dpr);
+    drawCtx.fillStyle = '#ffffff';
+    drawCtx.fillRect(0, 0, rect.width, rect.height);
+    drawCtx.lineCap = 'round';
+    drawCtx.lineJoin = 'round';
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+  });
+
+  function getPos(e) {
+    const rect = drawCanvas.getBoundingClientRect();
+    if (e.touches && e.touches.length > 0) {
+      return {
+        x: e.touches[0].clientX - rect.left,
+        y: e.touches[0].clientY - rect.top
+      };
+    }
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  function startDraw(e) {
+    drawing = true;
+    const pos = getPos(e);
+    lastX = pos.x;
+    lastY = pos.y;
+  }
+
+  function moveDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    drawCtx.strokeStyle = drawColor.value;
+    drawCtx.lineWidth = drawSize.value;
+    drawCtx.beginPath();
+    drawCtx.moveTo(lastX, lastY);
+    drawCtx.lineTo(pos.x, pos.y);
+    drawCtx.stroke();
+    lastX = pos.x;
+    lastY = pos.y;
+  }
+
+  function endDraw() {
+    drawing = false;
+  }
+
+  drawCanvas.addEventListener('mousedown', startDraw);
+  drawCanvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+
+  drawCanvas.addEventListener('touchstart', startDraw, { passive: true });
+  drawCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+  drawCanvas.addEventListener('touchend', endDraw);
+
+  drawClearBtn.addEventListener('click', () => {
+    const rect = drawCanvas.getBoundingClientRect();
+    drawCtx.fillStyle = '#ffffff';
+    drawCtx.fillRect(0, 0, rect.width, rect.height);
+  });
+
+  drawSaveBtn.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = 'drawing.png';
+    link.href = drawCanvas.toDataURL('image/png');
+    link.click();
+  });
+
+  /* initialize canvas once tab layout is ready */
+  setTimeout(resizeCanvas, 50);
+
+  /* =========================================================
+     MEMORY CARD GAME
+  ========================================================= */
+  const memoryGrid = document.getElementById('memoryGrid');
+  const memStatus = document.getElementById('memStatus');
+  const memMovesStat = document.getElementById('memMovesStat');
+
+  const memoryEmojis = ['🎯', '🚀', '🎨', '🎧', '🌟', '🔥', '🍀', '🎈'];
+  let memCards = [];
+  let flippedCards = [];
+  let matchedCount = 0;
+  let memMoves = 0;
+  let lockBoard = false;
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildMemoryGame() {
+    memCards = shuffle([...memoryEmojis, ...memoryEmojis]);
+    matchedCount = 0;
+    memMoves = 0;
+    flippedCards = [];
+    lockBoard = false;
+    memoryGrid.innerHTML = '';
+
+    memCards.forEach((emoji, index) => {
+      const card = document.createElement('div');
+      card.className = 'mem-card';
+      card.dataset.index = index;
+      card.dataset.emoji = emoji;
+      card.textContent = '❔';
+      card.addEventListener('click', () => flipCard(card));
+      memoryGrid.appendChild(card);
+    });
+
+    updateMemStatus();
+  }
+
+  function updateMemStatus() {
+    memStatus.textContent = `Moves: ${memMoves} | Matches: ${matchedCount} / ${memoryEmojis.length}`;
+    memMovesStat.textContent = memMoves;
+  }
+
+  function flipCard(card) {
+    if (lockBoard) return;
+    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+    card.classList.add('flipped');
+    card.textContent = card.dataset.emoji;
+    flippedCards.push(card);
+
+    if (flippedCards.length === 2) {
+      memMoves++;
+      updateMemStatus();
+      const [first, second] = flippedCards;
+      if (first.dataset.emoji === second.dataset.emoji) {
+        first.classList.add('matched');
+        second.classList.add('matched');
+        matchedCount++;
+        flippedCards = [];
+        updateMemStatus();
+        if (matchedCount === memoryEmojis.length) {
+          setTimeout(() => {
+            memStatus.textContent = `🎉 Solved in ${memMoves} moves! Click any card to play again.`;
+          }, 300);
+        }
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          first.classList.remove('flipped');
+          second.classList.remove('flipped');
+          first.textContent = '❔';
+          second.textContent = '❔';
+          flippedCards = [];
+          lockBoard = false;
+        }, 800);
+      }
+    }
+  }
+
+  buildMemoryGame();
+
+  document.querySelector('[data-tab="memory"]').addEventListener('click', () => {
+    if (matchedCount === memoryEmojis.length) {
+      buildMemoryGame();
+    }
+  });
+
+  /* =========================================================
+     QUIZ
+  ========================================================= */
+  const quizData = [
+    {
+      question: 'What does HTML stand for?',
+      options: [
+        'Hyper Trainer Marking Language',
+        'HyperText Markup Language',
+        'Hyperlink and Text Markup Language',
+        'Home Tool Markup Language'
+      ],
+      answer: 1
+    },
+    {
+      question: 'Which CSS property changes text color?',
+      options: ['font-color', 'text-style', 'color', 'text-color'],
+      answer: 2
+    },
+    {
+      question: 'Which symbol is used for comments in JavaScript?',
+      options: ['<!-- -->', '//', '#', '%%'],
+      answer: 1
+    },
+    {
+      question: 'Which HTML tag is used to link an external CSS file?',
+      options: ['<style>', '<css>', '<link>', '<script>'],
+      answer: 2
+    },
+    {
+      question: 'What does the "DOM" stand for?',
+      options: [
+        'Document Object Model',
+        'Data Object Method',
+        'Display Output Manager',
+        'Document Oriented Markup'
+      ],
+      answer: 0
+    }
+  ];
+
+  let quizIndex = 0;
+  let quizScore = 0;
+  const quizContainer = document.getElementById('quizContainer');
+  const quizProgress = document.getElementById('quizProgress');
+  const quizScoreLabel = document.getElementById('quizScoreLabel');
+  const quizScoreStat = document.getElementById('quizScoreStat');
+
+  function renderQuiz() {
+    quizContainer.innerHTML = '';
+
+    if (quizIndex >= quizData.length) {
+      const done = document.createElement('div');
+      done.innerHTML = `<h3>Quiz complete!</h3><p>Final score: ${quizScore} / ${quizData.length}</p>`;
+      const retry = document.createElement('button');
+      retry.textContent = 'Try Again';
+      retry.style.cssText = 'margin-top:14px;padding:10px 18px;border-radius:8px;border:none;background:var(--accent-4);color:#001a26;cursor:pointer;font-weight:600;';
+      retry.addEventListener('click', () => {
+        quizIndex = 0;
+        quizScore = 0;
+        renderQuiz();
+        updateQuizFooter();
+      });
+      quizContainer.appendChild(done);
+      quizContainer.appendChild(retry);
+      quizProgress.textContent = 'Finished';
+      return;
+    }
+
+    const q = quizData[quizIndex];
+    const qEl = document.createElement('div');
+    qEl.className = 'quiz-q';
+    qEl.textContent = `${quizIndex + 1}. ${q.question}`;
+    quizContainer.appendChild(qEl);
+
+    const optWrap = document.createElement('div');
+    optWrap.className = 'quiz-options';
+
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        Array.from(optWrap.children).forEach(b => b.disabled = true);
+        if (i === q.answer) {
+          btn.classList.add('correct');
+          quizScore++;
+        } else {
+          btn.classList.add('wrong');
+          optWrap.children[q.answer].classList.add('correct');
+        }
+        updateQuizFooter();
+        setTimeout(() => {
+          quizIndex++;
+          renderQuiz();
+          updateQuizFooter();
+        }, 900);
+      });
+      optWrap.appendChild(btn);
+    });
+
+    quizContainer.appendChild(optWrap);
+  }
+
+  function updateQuizFooter() {
+    quizProgress.textContent = quizIndex < quizData.length
+      ? `Question ${quizIndex + 1} of ${quizData.length}`
+      : 'Finished';
+    quizScoreLabel.textContent = `Score: ${quizScore}`;
+    quizScoreStat.textContent = quizScore;
+  }
+
+  renderQuiz();
+  updateQuizFooter();
+</script>
+</body>
+</html>
